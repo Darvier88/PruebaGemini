@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Análisis Social - Café de Tere (Visualización Optimizada)</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        /* CSS General Mejorado */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .dashboard-container {
+            max-width: 1300px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #e67e22; /* Color principal de la marca */
+            text-align: center;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 35px;
+            border-left: 5px solid #3498db;
+            padding-left: 10px;
+            font-size: 1.6em;
+            font-weight: 600;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        /* Estilos de Tablas (Mantenidos) */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; font-size: 0.9em; }
+        th { background-color: #3498db; color: white; font-weight: 600; }
+        .correlation-table th { background-color: #2ecc71; }
+        
+        /* Estilos de Contenedor de Gráficos */
+        .chart-container {
+            margin-top: 20px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 8px;
+            background: #fff;
+            min-height: 500px; /* Asegura que el contenedor tenga espacio */
+            display: flex;
+            flex-direction: column;
+        }
+        .chart-container h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-size: 1.2em;
+            text-align: center;
+        }
+        .conclusion {
+            background: #fef0db;
+            border: 2px solid #f39c12;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h1>Dashboard de Análisis Social - Café de Tere ☕️📊</h1>
+
+        <div class="conclusion">
+            <h2>Conclusión y Prioridades Tácticas 🎯</h2>
+            <p>La marca es icónica y altamente conversada, pero opera en un terreno polarizado donde el precio/valor, la consistencia del sabor, los medios de pago y la experiencia operativa generan fricción. Prioridades tácticas: 1) habilitar pagos con tarjeta/QR, 2) recalibrar y estandarizar recetas (en especial tigrillo/bolón), 3) ajustar la propuesta de valor (porciones, combos y políticas de delivery/ají), 4) fortalecer el discurso de inclusión y emprendimiento y 5) capitalizar la viralidad.</p>
+        </div>
+
+        <div class="grid-container">
+            <div class="card">
+                <h2>Estadísticas Descriptivas</h2>
+                <table>
+                    <thead>
+                        <tr><th>Estadística</th><th>Favorite Count</th><th>Retweet Count</th><th>Followers Count</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>**Media**</td><td>12.20</td><td>33.93</td><td>5046.37</td></tr>
+                        <tr><td>**Desv. Est.**</td><td>104.53</td><td>815.06</td><td>72793.24</td></tr>
+                        <tr><td>**Máximo**</td><td>2733.0</td><td>28090.0</td><td>1997889.0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <h2>Correlación (Insight Clave)</h2>
+                <table class="correlation-table">
+                    <thead>
+                        <tr><th>Variables</th><th>Correlación</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>**Followers vs. Favorite Count**</td><td>0.374 (Moderada)</td></tr>
+                        <tr><td>**Followers vs. Friends Count**</td><td>0.577 (Media)</td></tr>
+                        <tr><td>**Favorite vs. Retweet Count**</td><td>0.121 (Débil)</td></tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 0.9em; margin-top: 15px;">**Insight:** Hay una correlación media entre la cantidad de seguidores de un usuario y sus amigos, y una relación moderada entre seguidores y likes.</p>
+            </div>
+        </div>
+
+        <h2>Visualizaciones Clave de Interacción</h2>
+
+        <div class="grid-container">
+            <div class="chart-container" style="grid-column: span 1;">
+                <h3>Matriz de Correlación de Variables</h3>
+                <div id="corr_heatmap" style="flex-grow: 1;"></div>
+            </div>
+
+            <div class="chart-container" style="grid-column: span 2;">
+                <h3>Intensidad de Interacciones por Día y Hora</h3>
+                <div id="engagement_heatmap" style="flex-grow: 1;"></div>
+            </div>
+        </div>
+        
+        <h2>Top 5 Publicaciones por Engagement Total 🏆</h2>
+        <div class="grid-container">
+            <div class="card" style="grid-column: span 3;">
+                <p style="font-style: italic;">Publicaciones que definen la conversación (Engagement Total normalizado).</p>
+                <table>
+                    <thead>
+                        <tr><th>Engagement Total</th><th>Likes</th><th>Retweets</th><th>Temática</th><th>Acción Sugerida</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>**250.00**</td><td>10.0</td><td>1.0</td><td>Tema político/general</td><td>Evitar o manejar con extrema cautela.</td></tr>
+                        <tr><td>**86.81**</td><td>79.0</td><td>1.0</td><td>Defensa de producto (bolón)</td><td>Capitalizar con contenido de calidad/sabor.</td></tr>
+                        <tr><td>**61.14**</td><td>332.0</td><td>81.0</td><td>Emprendimiento / Riqueza por trabajo</td><td>Reforzar narrativa de origen y esfuerzo.</td></tr>
+                        <tr><td>**13.31**</td><td>130.0</td><td>35.0</td><td>**Medios de pago (Tarjeta/Efectivo)**</td><td>Prioridad Crítica: Responder con plan de acción.</td></tr>
+                        <tr><td>**15.58**</td><td>187.0</td><td>63.0</td><td>Polarización / Propuesta de valor</td><td>Mantener respuestas empáticas y auténticas.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="topic-section">
+            <h2>Temas Clave y Desafíos Estratégicos 📋</h2>
+            <div class="grid-container">
+                <div class="topic-card">
+                    <h3>Precio y Valor</h3>
+                    <p><strong>Detalle:</strong> Fuerte polarización entre "caro/sobrevalorado" y justificación del valor.</p>
+                    <p><strong>Desafío:</strong> Definir estrategia de precios/porciones y hacer transparente la propuesta de valor.</p>
+                </div>
+                <div class="topic-card">
+                    <h3>Medios de Pago</h3>
+                    <p><strong>Detalle:</strong> Reclamo recurrente por no aceptar tarjetas/datafast (sólo efectivo).</p>
+                    <p><strong>Desafío:</strong> Habilitar POS, QR y billeteras; incentivar pagos digitales.</p>
+                </div>
+                <div class="topic-card">
+                    <h3>Calidad y Consistencia</h3>
+                    <p><strong>Detalle:</strong> Opiniones dispares: "normalito", "perdió sazón", tigrillo "insípido", bolón frío.</p>
+                    <p><strong>Desafío:</strong> Refinar y estandarizar recetas y procesos (temperatura, salado, grasas).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos extraídos del JSON
+        const dataJson = {
+            "corr_matrix": {
+                "user.followers_count": { "user.followers_count": 1.0, "user.friends_count": 0.5770596319321523, "id": -0.14474055631145605, "favorite_count": 0.3743598815158741, "retweet_count": 0.1283469079000893 },
+                "user.friends_count": { "user.followers_count": 0.5770596319321523, "user.friends_count": 1.0, "id": -0.09306009552025668, "favorite_count": 0.16383723344715007, "retweet_count": 0.05420889555106655 },
+                "id": { "user.followers_count": -0.14474055631145605, "user.friends_count": -0.09306009552025668, "id": 1.0, "favorite_count": -0.1278758415977603, "retweet_count": 0.07590999064439975 },
+                "favorite_count": { "user.followers_count": 0.3743598815158741, "user.friends_count": 0.16383723344715007, "id": -0.1278758415977603, "favorite_count": 1.0, "retweet_count": 0.1210178774154952 },
+                "retweet_count": { "user.followers_count": 0.1283469079000893, "user.friends_count": 0.05420889555106655, "id": 0.07590999064439975, "favorite_count": 0.1210178774154952, "retweet_count": 1.0 }
+            },
+            "heatmap": {
+                "Monday": { "0.0": -1.0, "1.0": 0.0, "2.0": -1.0, "3.0": 0.0, "4.0": -1.0, "5.0": -1.0, "6.0": -1.0, "7.0": 0.0, "8.0": -1.0, "9.0": 0.0, "10.0": -1.0, "11.0": 0.0, "12.0": -1.0, "13.0": -1.0, "14.0": 1.0, "15.0": 1.0, "16.0": 3.0, "17.0": 177.0, "18.0": -1.0, "19.0": -1.0, "20.0": -1.0, "21.0": -1.0, "22.0": 2734.0, "23.0": 82.0 },
+                "Tuesday": { "0.0": 1.0, "1.0": 32.0, "2.0": 20.0, "3.0": 0.0, "4.0": 3.0, "5.0": -1.0, "6.0": -1.0, "7.0": 1.0, "8.0": -1.0, "9.0": 0.0, "10.0": -1.0, "11.0": 1.0, "12.0": 3.0, "13.0": 73.0, "14.0": 195.0, "15.0": 18.0, "16.0": 175.0, "17.0": 102.0, "18.0": 1012.0, "19.0": 651.0, "20.0": 210.0, "21.0": 412.0, "22.0": 1555.0, "23.0": 1331.0 },
+                "Wednesday": { "0.0": 209.0, "1.0": 906.0, "2.0": 1789.0, "3.0": 895.0, "4.0": 265.0, "5.0": 37.0, "6.0": 27.0, "7.0": 31.0, "8.0": 37.0, "9.0": 4.0, "10.0": 12.0, "11.0": 64.0, "12.0": 46.0, "13.0": 115.0, "14.0": 98.0, "15.0": 76.0, "16.0": 36.0, "17.0": 160.0, "18.0": 24.0, "19.0": 34.0, "20.0": 22.0, "21.0": 282.0, "22.0": 65.0, "23.0": 83.0 },
+                "Thursday": { "0.0": 37.0, "1.0": 104.0, "2.0": 40.0, "3.0": 10.0, "4.0": 15.0, "5.0": 8.0, "6.0": 0.0, "7.0": 0.0, "8.0": -1.0, "9.0": 0.0, "10.0": 0.0, "11.0": 1.0, "12.0": 17.0, "13.0": 5.0, "14.0": 1.0, "15.0": 3.0, "16.0": 57.0, "17.0": 29.0, "18.0": 10.0, "19.0": 1.0, "20.0": 16.0, "21.0": 1.0, "22.0": 1.0, "23.0": 100.0 },
+                "Friday": { "0.0": 5.0, "1.0": 0.0, "2.0": -1.0, "3.0": -1.0, "4.0": -1.0, "5.0": -1.0, "6.0": -1.0, "7.0": -1.0, "8.0": -1.0, "9.0": -1.0, "10.0": -1.0, "11.0": -1.0, "12.0": -1.0, "13.0": -1.0, "14.0": 8.0, "15.0": -1.0, "16.0": -1.0, "17.0": -1.0, "18.0": -1.0, "19.0": -1.0, "20.0": -1.0, "21.0": -1.0, "22.0": -1.0, "23.0": -1.0 },
+                "Saturday": { "0.0": 5.0, "1.0": -1.0, "2.0": -1.0, "3.0": -1.0, "4.0": -1.0, "5.0": -1.0, "6.0": -1.0, "7.0": -1.0, "8.0": -1.0, "9.0": -1.0, "10.0": 11.0, "11.0": -1.0, "12.0": -1.0, "13.0": 0.0, "14.0": 0.0, "15.0": 5.0, "16.0": 2.0, "17.0": 8.0, "18.0": -1.0, "19.0": -1.0, "20.0": -1.0, "21.0": 0.0, "22.0": -1.0, "23.0": -1.0 },
+                "Sunday": { "0.0": -1.0, "1.0": 0.0, "2.0": -1.0, "3.0": -1.0, "4.0": -1.0, "5.0": -1.0, "6.0": -1.0, "7.0": -1.0, "8.0": -1.0, "9.0": -1.0, "10.0": -1.0, "11.0": -1.0, "12.0": -1.0, "13.0": 7.0, "14.0": -1.0, "15.0": 0.0, "16.0": 0.0, "17.0": -1.0, "18.0": 1.0, "19.0": -1.0, "20.0": -1.0, "21.0": -1.0, "22.0": 0.0, "23.0": -1.0 }
+            }
+        };
+
+        // Etiquetas de las variables para los gráficos
+        const varLabels = {
+            "user.followers_count": "Seguidores (Followers)",
+            "user.friends_count": "Amigos (Friends)",
+            "id": "ID del Tweet",
+            "favorite_count": "Likes",
+            "retweet_count": "Retweets"
+        };
+        const shortLabels = ["Followers", "Friends", "ID", "Likes", "Retweets"];
+        const dayLabels = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+
+
+        // --- 1. Gráfico de Matriz de Correlación (Heatmap Divergente) ---
+        function drawCorrelationHeatmap() {
+            const corr = dataJson.corr_matrix;
+            const keys = Object.keys(corr);
+
+            const zValues = shortLabels.map((_, indexY) => 
+                shortLabels.map((_, indexX) => 
+                    parseFloat(corr[keys[indexY]][keys[indexX]].toFixed(3))
+                )
+            );
+
+            const data = [{
+                z: zValues,
+                x: shortLabels,
+                y: shortLabels,
+                type: 'heatmap',
+                // Mejor escala divergente para correlación (pos./neg.)
+                colorscale: 'RdBu', 
+                zmin: -1,
+                zmax: 1,
+                colorbar: { 
+                    title: 'Coeficiente de Pearson',
+                    titleside: 'right'
+                },
+                hoverongaps: false
+            }];
+
+            const layout = {
+                title: 'Correlación de Variables de Interacción',
+                height: 500,
+                xaxis: { title: 'Variables', side: 'top' }, // Mover etiquetas X arriba
+                yaxis: { title: 'Variables', automargin: true, tickangle: -45 }
+            };
+
+            Plotly.newPlot('corr_heatmap', data, layout, {responsive: true});
+        }
+
+        // --- 2. Gráfico de Heatmap de Interacciones (Heatmap Secuencial) ---
+        function drawEngagementHeatmap() {
+            const heatmapData = dataJson.heatmap;
+            // Días de la semana en el orden de visualización Y (de abajo hacia arriba)
+            const days = ["Sunday", "Saturday", "Friday", "Thursday", "Wednesday", "Tuesday", "Monday"].reverse(); 
+            const displayDays = dayLabels.reverse(); // Etiquetas en español
+            const hours = Array.from({ length: 24 }, (_, i) => i.toString().padStart(2, '0') + ':00'); // Formato HH:00
+
+            // Escala de Color Personalizada para manejar el valor -1 (Sin Data)
+            // Creamos una lista Z que maneja el -1 como un valor fuera del rango visual
+            const zValues = days.map(day => 
+                hours.map(hour => {
+                    const value = heatmapData[day][parseFloat(hour.split(':')[0]).toFixed(1)];
+                    return value < 0 ? 0 : value; // Si es -1, lo ponemos como 0 para Plotly, pero el color será el mínimo.
+                })
+            );
+
+            const data = [{
+                z: zValues,
+                x: hours,
+                y: displayDays,
+                type: 'heatmap',
+                // Escala secuencial para intensidad (engagement)
+                colorscale: 'YlOrRd', 
+                zmin: 0,
+                zmax: 2800, // Ajustar a un valor un poco mayor al máximo (2734) para mejor distribución
+                colorbar: { 
+                    title: 'Interacciones (Likes + RTs)',
+                    titleside: 'right'
+                },
+                hoverongaps: false // Esto evita mostrar tooltips en los gaps (que son nuestros -1)
+            }];
+
+            const layout = {
+                title: 'Intensidad de Conversación por Día y Hora',
+                height: 550,
+                xaxis: { 
+                    title: 'Hora del Día (Formato 24h)',
+                    tickmode: 'linear',
+                    dtick: 3, // Mostrar etiquetas cada 3 horas (0:00, 3:00, 6:00...)
+                    showgrid: false 
+                },
+                yaxis: { title: 'Día de la Semana', automargin: true }
+            };
+
+            Plotly.newPlot('engagement_heatmap', data, layout, {responsive: true});
+        }
+
+        // Ejecutar las funciones al cargar la página
+        window.onload = function() {
+            drawCorrelationHeatmap();
+            drawEngagementHeatmap();
+        };
+    </script>
+</body>
+</html>
